@@ -2,7 +2,7 @@ import os
 import time
 import webbrowser
 import platform
-import pygame
+from datetime import datetime
 
 running = True
 can_shutdown = True
@@ -85,6 +85,12 @@ def cmd_hi(aug):
 def shutdown_os():
     clear_screen()
     print("Shutting down KalebOS...")
+    try:
+        #opens the history txt file in the "os" file system on my coumputer. to have open in the main file sysem change to : with open("history.txt", "a") as file:
+        with open("/home/kaleb/codium/os/history.txt", "a") as file:
+            file.write(f"OS SHUTDOWN at {datetime.now()}" "\n")      
+    except:
+        ()
     time.sleep(3)
     clear_screen()
 
@@ -125,7 +131,10 @@ def cmd_exit(args):
         shutdown_os()
         running = False 
     if can_shutdown == False:
-        print("can not shutdown the os") 
+        print("can not shutdown the os")
+        with open("/home/kaleb/codium/os/history.txt", "a") as file:
+            file.write(f"ATTEMEPTED OS SHUTDOWN at {datetime.now()}, THE REQUEST WAS DENIED." "\n")  
+
 
 def cmd_permarunon(args):
     global can_shutdown
@@ -347,10 +356,19 @@ def cmd_run_config(args):
     else:
         print("is not in config file")
 
-def history(command_history):
+def history_archive_good_input(command_history, arguments):
     try:
-        with open("history.txt", "a") as file:
-            file.write(f"{command_history}" "\n")      
+        #opens the history txt file in the "os" file system on my coumputer. to have open in the main file sysem change to : with open("history.txt", "a") as file:
+        with open("/home/kaleb/codium/os/history.txt", "a") as file:
+            file.write(f"{command_history} {arguments}, STATUS: GOOD,  TIME: {datetime.now()}" "\n")      
+    except:
+        ()
+    
+def history_archive_bad_input(command_history, arguments):
+    try:
+        #opens the history txt file in the "os" file system on my coumputer. to have open in the main file sysem change to : with open("history.txt", "a") as file:
+        with open("/home/kaleb/codium/os/history.txt", "a") as file:
+            file.write(f"{command_history} { arguments}, STATUS: FAILED, TIME: {datetime.now()}" "\n")      
     except:
         ()
 
@@ -450,10 +468,11 @@ def handle_command(input_line):
     args = parts[1] if len(parts) > 1 else ""
     if cmd in commands:
         commands[cmd](args)
+        history_archive_good_input(cmd, args)
     else:
         print(f"* Unknown command: {cmd}")
+        history_archive_bad_input(cmd, args)
 
-    history(cmd)
 
 def main():
     global current_dir
